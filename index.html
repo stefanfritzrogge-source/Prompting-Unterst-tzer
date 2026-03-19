@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptForge – Unterrichtsvorbereitung</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410; --paper: #f5f0e8; --cream: #ede7d9;
+    --rust: #c0522a; --rust-light: #e8917a; --gold: #b89a4a;
+    --slate: #4a5568; --muted: #8a7f72; --border: #d4cabb;
+    --white: #fdfaf5; --shadow: 0 2px 20px rgba(26,20,16,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif; background: var(--paper);
+    color: var(--ink); min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(192,82,42,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(184,154,74,0.07) 0%, transparent 60%);
+  }
+  header {
+    padding: 2.5rem 3rem 2rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-end; gap: 1.5rem;
+    background: linear-gradient(180deg, rgba(245,240,232,0.9) 0%, transparent 100%);
+    position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px);
+  }
+  .logo-mark {
+    width: 44px; height: 44px; background: var(--rust); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo-mark svg { width: 24px; height: 24px; fill: none; stroke: white; stroke-width: 2; }
+  .header-text h1 {
+    font-family: 'DM Serif Display', serif; font-size: 1.6rem;
+    letter-spacing: -0.01em; line-height: 1;
+  }
+  .header-text p {
+    font-size: 0.8rem; color: var(--muted); font-weight: 400;
+    margin-top: 3px; letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  main {
+    max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+  }
+  .section-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.8rem 2rem;
+    box-shadow: var(--shadow); animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .section-card:nth-child(1) { animation-delay: 0.05s; }
+  .section-card:nth-child(2) { animation-delay: 0.10s; }
+  .full-width { grid-column: 1 / -1; }
+  .card-header {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin-bottom: 1.4rem; padding-bottom: 1rem; border-bottom: 1px solid var(--cream);
+  }
+  .card-icon {
+    width: 32px; height: 32px; border-radius: 8px; background: var(--cream);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;
+  }
+  .card-header h2 {
+    font-family: 'DM Serif Display', serif; font-size: 1.1rem; color: var(--ink); font-weight: 400;
+  }
+  /* Form */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: 0.75rem; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  select, input[type="text"], input[type="number"] {
+    width: 100%; padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--paper); color: var(--ink);
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 400;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none; -webkit-appearance: none; outline: none;
+  }
+  .select-wrapper { position: relative; }
+  .select-wrapper::after {
+    content: ''; position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%); border: 5px solid transparent;
+    border-top-color: var(--muted); pointer-events: none; margin-top: 3px;
+  }
+  select { cursor: pointer; }
+  select:focus, input:focus {
+    border-color: var(--rust); box-shadow: 0 0 0 3px rgba(192,82,42,0.12); background: var(--white);
+  }
+  input::placeholder { color: var(--muted); opacity: 0.7; }
+  /* Sliders */
+  .sliders-grid { display: flex; flex-direction: column; gap: 1.2rem; }
+  .slider-item { display: grid; grid-template-columns: 190px 1fr 75px; align-items: center; gap: 1rem; }
+  .slider-label-group { display: flex; flex-direction: column; gap: 2px; }
+  .slider-name { font-size: 0.85rem; font-weight: 500; color: var(--ink); }
+  .slider-desc { font-size: 0.71rem; color: var(--muted); line-height: 1.3; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px; background: transparent; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 99px;
+    background: linear-gradient(to right,var(--rust) 0%,var(--rust) var(--val,50%),var(--cream) var(--val,50%),var(--cream) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: white; border: 2.5px solid var(--rust); margin-top: -6px;
+    box-shadow: 0 1px 6px rgba(192,82,42,0.3); transition: transform 0.15s,box-shadow 0.15s;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb,
+  input[type="range"]:focus::-webkit-slider-thumb {
+    transform: scale(1.15); box-shadow: 0 2px 10px rgba(192,82,42,0.4);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: white;
+    border: 2.5px solid var(--rust); box-shadow: 0 1px 6px rgba(192,82,42,0.3); cursor: pointer;
+  }
+  .slider-value {
+    font-size: 0.8rem; font-weight: 600; color: var(--rust); text-align: right;
+    min-width: 70px; font-variant-numeric: tabular-nums; line-height: 1.2;
+  }
+  /* Module */
+  .module-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.6rem; }
+  .module-btn {
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    border: 1.5px solid var(--border); border-radius: 10px; padding: 0.7rem 0.8rem;
+    cursor: pointer; transition: all 0.15s; background: var(--paper); user-select: none;
+  }
+  .module-btn:hover { border-color: var(--rust); background: rgba(192,82,42,0.04); }
+  .module-btn.active { border-color: var(--rust); background: rgba(192,82,42,0.07); }
+  .module-btn input[type="checkbox"] { display: none; }
+  .mod-check {
+    width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--border);
+    flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; background: white;
+  }
+  .module-btn.active .mod-check { background: var(--rust); border-color: var(--rust); }
+  .module-btn.active .mod-check::after {
+    content: ''; width: 8px; height: 5px; border-left: 2px solid white;
+    border-bottom: 2px solid white; transform: rotate(-45deg) translateY(-1px); display: block;
+  }
+  .mod-text { display: flex; flex-direction: column; gap: 2px; }
+  .mod-name { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .mod-hint { font-size: 0.7rem; color: var(--muted); line-height: 1.3; }
+  /* Output */
+  .generate-btn {
+    width: 100%; padding: 1rem 2rem; background: var(--rust); color: white;
+    border: none; border-radius: 12px; font-family: 'DM Sans',sans-serif;
+    font-size: 1rem; font-weight: 600; cursor: pointer; letter-spacing: 0.02em;
+    transition: all 0.2s; margin-bottom: 1.4rem;
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+    box-shadow: 0 4px 14px rgba(192,82,42,0.3);
+  }
+  .generate-btn:hover { background: #a8421d; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(192,82,42,0.4); }
+  .generate-btn:active { transform: translateY(0); }
+  .generate-btn svg { width: 18px; height: 18px; }
+  .prompt-output {
+    background: #1a1410; border-radius: 12px; padding: 1.6rem 1.8rem;
+    position: relative; min-height: 160px; display: none; animation: fadeIn 0.35s ease;
+  }
+  @keyframes fadeIn { from {opacity:0;transform:translateY(6px)} to {opacity:1;transform:translateY(0)} }
+  .prompt-output.visible { display: block; }
+  .prompt-output-label {
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--rust-light); margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .prompt-output-label::before {
+    content: ''; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--rust-light); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .prompt-text {
+    font-family: 'Consolas','Courier New',monospace;
+    font-size: 0.81rem; line-height: 1.75; color: #e8e0d4; white-space: pre-wrap;
+  }
+  .prompt-actions { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+  .icon-btn {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; color: #b0a898; cursor: pointer; padding: 0.4rem 0.7rem;
+    font-size: 0.75rem; font-family: 'DM Sans',sans-serif; font-weight: 500;
+    transition: all 0.15s; display: flex; align-items: center; gap: 0.35rem;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.18); color: white; }
+  .icon-btn svg { width: 14px; height: 14px; }
+  .empty-state {
+    color: var(--muted); font-size: 0.9rem; text-align: center;
+    padding: 2.5rem 1rem; font-style: italic;
+    display: flex; flex-direction: column; align-items: center; gap: 0.8rem; opacity: 0.7;
+  }
+  .empty-state svg { width: 36px; height: 36px; opacity: 0.4; }
+  @media (max-width:768px) {
+    main { grid-template-columns: 1fr; padding: 1.5rem 1rem; }
+    .full-width { grid-column: 1; }
+    .form-grid { grid-template-columns: 1fr; }
+    .slider-item { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .slider-label-group { grid-column: 1/-1; }
+    .module-grid { grid-template-columns: 1fr 1fr; }
+    header { padding: 1.5rem 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+  </div>
+  <div class="header-text">
+    <h1>PromptForge</h1>
+    <p>KI-Prompt-Generator für die Unterrichtsvorbereitung</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Card 1: Grundparameter ── -->
+  <div class="section-card">
+    <div class="card-header">
+      <div class="card-icon">📚</div>
+      <h2>Grundparameter</h2>
+    </div>
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Schulform</label>
+        <div class="select-wrapper">
+          <select id="schulform">
+            <option value="">— Auswählen —</option>
+            <option>Gesamtschule</option><option>Gymnasium</option>
+            <option>Realschule</option><option>Hauptschule</option>
+            <option>Berufskolleg</option><option>Sekundarschule</option>
+            <option>Grundschule</option><option>Förderschule</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Klassenstufe</label>
+        <div class="select-wrapper">
+          <select id="klassenstufe">
+            <option value="">— Auswählen —</option>
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+            <option>9</option><option>10</option><option>11</option><option>12</option><option>13</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Fach</label>
+        <div class="select-wrapper">
+          <select id="fach">
+            <option value="">— Auswählen —</option>
+            <optgroup label="Naturwissenschaften">
+              <option>Biologie</option><option>Chemie</option><option>Physik</option>
+              <option>Informatik</option><option>Naturwissenschaften</option>
+            </optgroup>
+            <optgroup label="Mathematik"><option>Mathematik</option></optgroup>
+            <optgroup label="Sprachen">
+              <option>Deutsch</option><option>Englisch</option><option>Französisch</option>
+              <option>Latein</option><option>Spanisch</option>
+            </optgroup>
+            <optgroup label="Gesellschaft">
+              <option>Geschichte</option><option>Erdkunde</option><option>Politik</option>
+              <option>Wirtschaft</option><option>Sozialwissenschaften</option>
+            </optgroup>
+            <optgroup label="Weitere">
+              <option>Philosophie</option><option>Religion</option><option>Kunst</option>
+              <option>Musik</option><option>Sport</option><option>Technik</option>
+              <option>Hauswirtschaft</option><option>Darstellen und Gestalten</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Stundenlänge (Minuten)</label>
+        <input type="number" id="stundenlaenge" min="10" max="360" value="45" placeholder="z. B. 45">
+      </div>
+
+      <div class="form-group full">
+        <label>Unterrichtsframework</label>
+        <div class="select-wrapper">
+          <select id="framework">
+            <option value="PBL - Problem-Based-Learning">PBL – Problem-Based-Learning</option>
+            <option value="Direkte Instruktion">Direkte Instruktion</option>
+            <option value="Stationenlernen">Stationenlernen</option>
+            <option value="Inquiry-Based Learning">Inquiry-Based Learning</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Stundenthema / Inhaltsgegenstand</label>
+        <input type="text" id="thema" placeholder="z. B. Oxidationszahlen, Säure-Base-Theorie, Künstliche Intelligenz …">
+      </div>
+
+      <div class="form-group full">
+        <label>Kompetenzen (optional)</label>
+        <input type="text" id="kompetenzen" placeholder="z. B. Argumentieren &amp; Urteilen; Präsentieren; Lesen; Schreiben">
+      </div>
+
+      <div class="form-group full">
+        <label>Bildungsplan-Vorgaben (optional)</label>
+        <input type="text" id="bildungsplan" placeholder="Kerninhalte / Standards, die berücksichtigt werden sollen">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Card 2: Module + Regler ── -->
+  <div class="section-card" style="display:flex;flex-direction:column;gap:1.4rem;">
+
+    <!-- Module -->
+    <div>
+      <div class="card-header">
+        <div class="card-icon">🧩</div>
+        <h2>Optionale Zusatzmodule</h2>
+      </div>
+      <p style="font-size:0.79rem;color:var(--muted);margin-bottom:0.9rem;">Aktiviere Module für zusätzliche Prompt-Bausteine.</p>
+      <div class="module-grid">
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_lernziele_sus">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">SuS-Lernziele</span><span class="mod-hint">„Du kannst …"-Versionen in einfacher Sprache</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_bewertungsmatrix">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Bewertungsmatrix</span><span class="mod-hint">Rubrik mit 4 Stufen + Notenschlüssel</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_direkte_instruktion">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Direkte Instruktion</span><span class="mod-hint">3 evidenzbasierte DI-Phasen einbetten</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_praesentation">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Präsentation + Sachtext</span><span class="mod-hint">Folienentwurf + adressatengerechter Fachtext</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_keine_ablaetter">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Keine Arbeitsblätter</span><span class="mod-hint">Alle Aufgaben ohne Kopien (Sachtexte erlaubt)</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_sprinter">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Sprinteraufgabe</span><span class="mod-hint">Vertiefung für schnelle Schüler*innen</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_foerderbedarf">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Sonderpäd. Förderung</span><span class="mod-hint">Hilfekarten, einfache Sprache, Satzanfänge</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_einsammeln">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Einsammel-Aufgabe</span><span class="mod-hint">Minimalziel-Aufgabe zum Einsammeln</span></span>
+        </label>
+        <label class="module-btn" onclick="toggleModule(this)">
+          <input type="checkbox" id="mod_materialcheckliste">
+          <span class="mod-check"></span>
+          <span class="mod-text"><span class="mod-name">Materialcheckliste</span><span class="mod-hint">Vollständige Vorbereitung-Checkliste</span></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Sliders -->
+    <div>
+      <div class="card-header" style="margin-top:0.4rem;">
+        <div class="card-icon">🎚️</div>
+        <h2>Didaktische Regler</h2>
+      </div>
+      <div class="sliders-grid">
+
+        <div class="slider-item">
+          <div class="slider-label-group">
+            <span class="slider-name">Kognitive Aktivierung</span>
+            <span class="slider-desc" id="kog-desc">Erinnern & Verstehen</span>
+          </div>
+          <input type="range" id="kognition" min="1" max="5" value="3"
+                 oninput="updateSlider(this,'kog-desc','kog-val',kogLabels,kogDescs)">
+          <span class="slider-value" id="kog-val">Bloom 3–4</span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label-group">
+            <span class="slider-name">Schüleraktivierung</span>
+            <span class="slider-desc" id="akt-desc">Lehrerzentriert</span>
+          </div>
+          <input type="range" id="aktivierung" min="1" max="5" value="3"
+                 oninput="updateSlider(this,'akt-desc','akt-val',aktLabels,aktDescs)">
+          <span class="slider-value" id="akt-val">ausgewogen</span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label-group">
+            <span class="slider-name">Differenzierung</span>
+            <span class="slider-desc" id="diff-desc">Einheitliches Niveau</span>
+          </div>
+          <input type="range" id="differenzierung" min="1" max="5" value="2"
+                 oninput="updateSlider(this,'diff-desc','diff-val',diffLabels,diffDescs)">
+          <span class="slider-value" id="diff-val">niedrig</span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label-group">
+            <span class="slider-name">Offenheit der Aufgaben</span>
+            <span class="slider-desc" id="off-desc">Geschlossene Aufgaben</span>
+          </div>
+          <input type="range" id="offenheit" min="1" max="5" value="2"
+                 oninput="updateSlider(this,'off-desc','off-val',offLabels,offDescs)">
+          <span class="slider-value" id="off-val">niedrig</span>
+        </div>
+
+        <div class="slider-item">
+          <div class="slider-label-group">
+            <span class="slider-name">Digitalität</span>
+            <span class="slider-desc" id="dig-desc">Rein analoger Unterricht</span>
+          </div>
+          <input type="range" id="digitalitaet" min="1" max="5" value="1"
+                 oninput="updateSlider(this,'dig-desc','dig-val',digLabels,digDescs)">
+          <span class="slider-value" id="dig-val">analog</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Output ── -->
+  <div class="section-card full-width" style="animation-delay:0.2s;animation-fill-mode:both;">
+    <div class="card-header">
+      <div class="card-icon">⚡</div>
+      <h2>Generierter KI-Prompt</h2>
+    </div>
+
+    <button class="generate-btn" onclick="generatePrompt()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3"/>
+      </svg>
+      Prompt generieren
+    </button>
+
+    <div class="prompt-output" id="prompt-output">
+      <div class="prompt-output-label">Bereit zur Verwendung</div>
+      <div class="prompt-actions">
+        <button class="icon-btn" id="copy-btn" onclick="copyPrompt()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+          </svg>
+          Kopieren
+        </button>
+      </div>
+      <div class="prompt-text" id="prompt-text"></div>
+    </div>
+
+    <div class="empty-state" id="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      Konfiguriere die Parameter und klicke auf »Prompt generieren«
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ── Slider-Daten ── */
+const kogLabels = ['Bloom 1–2','Bloom 2–3','Bloom 3–4','Bloom 4–5','Bloom 5–6'];
+const kogDescs  = ['Erinnern & Verstehen – Fakten reproduzieren','Verstehen & Anwenden – Konzepte erläutern','Anwenden & Analysieren – Transfer & Analyse','Analysieren & Evaluieren – Bewerten, urteilen','Evaluieren & Erschaffen – Synthese, Kreation'];
+const aktLabels = ['gering','niedrig','ausgewogen','hoch','sehr hoch'];
+const aktDescs  = ['Lehrerzentriert – Vortrag, Demonstration','Überwiegend Lehrerinput mit kurzen Schülerbeiträgen','Ausgewogenes Wechselspiel Lehrer ↔ Schüler','Schülerorientiert – Lehrperson als Coach','Vollständig selbstgesteuert – Lehrperson auf Abruf'];
+const diffLabels = ['gering','niedrig','mittel','hoch','sehr hoch'];
+const diffDescs  = ['Einheitliches Anforderungsniveau für alle','Leichte Variationen: Hilfestellungen, vereinfachte Formulierungen','Basis- und Vertiefungsaufgaben','Drei Niveaustufen: Minimal / Regel / Maximal','Vollständig individualisierte Lernpfade'];
+const offLabels  = ['gering','niedrig','mittel','hoch','sehr hoch'];
+const offDescs   = ['Geschlossene Aufgaben, klare Erwartungshorizonte','Halboffene Aufgaben mit engem Lösungsrahmen','Teiloffene Aufgaben – Lösungsweg offen','Offene Fragestellungen – Vorgehen frei wählbar','Vollständig offen / forschendes Lernen'];
+const digLabels  = ['analog','gering','hybrid','hoch','volldigital'];
+const digDescs   = ['Rein analoger Unterricht, keine digitalen Medien','Einzelne digitale Hilfsmittel (z.B. Beamer)','Hybride Elemente – digital & analog kombiniert','Überwiegend digital (Lernplattform, Tablets)','Vollständig digitaler Unterricht – konkrete Tools benennen'];
+
+function updateSlider(el, descId, valId, labels, descs) {
+  const v = parseInt(el.value);
+  document.getElementById(valId).textContent  = labels[v-1];
+  document.getElementById(descId).textContent = descs[v-1];
+  const pct = ((v-1)/4)*100;
+  el.style.background = `linear-gradient(to right,var(--rust) 0%,var(--rust) ${pct}%,var(--cream) ${pct}%,var(--cream) 100%)`;
+}
+document.querySelectorAll('input[type="range"]').forEach(el => el.dispatchEvent(new Event('input')));
+
+/* ── Modul-Toggle ── */
+function toggleModule(label) {
+  label.classList.toggle('active');
+  const cb = label.querySelector('input[type="checkbox"]');
+  cb.checked = !cb.checked;
+}
+const isOn = id => document.getElementById(id).checked;
+
+/* ── Prompt generieren ── */
+function generatePrompt() {
+  const schulform    = document.getElementById('schulform').value    || 'allgemeinbildende Schule';
+  const klasse       = document.getElementById('klassenstufe').value || '[Klassenstufe]';
+  const fach         = document.getElementById('fach').value         || '[Fach]';
+  const minuten      = document.getElementById('stundenlaenge').value || '45';
+  const framework    = document.getElementById('framework').value;
+  const thema        = document.getElementById('thema').value.trim() || '[Stundenthema]';
+  const kompetenzen  = document.getElementById('kompetenzen').value.trim();
+  const bildungsplan = document.getElementById('bildungsplan').value.trim();
+
+  const kog  = parseInt(document.getElementById('kognition').value);
+  const akt  = parseInt(document.getElementById('aktivierung').value);
+  const diff = parseInt(document.getElementById('differenzierung').value);
+  const off  = parseInt(document.getElementById('offenheit').value);
+  const dig  = parseInt(document.getElementById('digitalitaet').value);
+
+  const bloomFull = ['Erinnern & Verstehen (Bloom 1–2)','Verstehen & Anwenden (Bloom 2–3)','Anwenden & Analysieren (Bloom 3–4)','Analysieren & Evaluieren (Bloom 4–5)','Evaluieren & Erschaffen (Bloom 5–6)'];
+  const aktFull  = ['Lehrerzentriert – Vortrag, Demonstration, fragend-entwickelnd','Überwiegend Lehrerinput, kurze Schülerbeiträge','Ausgewogenes Wechselspiel Lehrer ↔ Schüler – gleichwertige Impuls- und Erarbeitungsphasen','Schülerorientiert – Lehrperson als beratende, moderierende Coach','Vollständig selbstgesteuert – Lehrperson begleitet auf Abruf'];
+  const diffFull = ['Einheitliches Anforderungsniveau für alle Lernenden','Leichte Anpassungen: vereinfachte Formulierungen oder Hilfestellungen','Basis-Aufgaben für alle + Vertiefungsaufgaben für Schnellere (beide Niveaus explizit kennzeichnen)','Drei Niveaustufen (Minimallernziel / Regellernziel / Maximallernziel) mit je eigenen Aufgaben','Vollständig individualisiert: offene Lernaufgaben, Wahlmöglichkeiten, individuelle Lernpfade'];
+  const offFull  = ['Geschlossene Aufgaben mit eindeutiger Erwartung und klaren Arbeitsschritten','Halboffene Aufgaben, enger Lösungsrahmen','Teiloffene Aufgaben – Lösungsweg offen, Ziel vorgegeben','Offene Fragestellungen – Vorgehensweise selbst wählen','Vollständig offenes / forschendes Lernen ohne vorgegebenen Lösungsweg'];
+  const digFull  = ['rein analoger Unterricht – keine digitalen Medien','einzelne digitale Hilfsmittel (z.B. Beamer, Visualizer)','hybride Elemente – digitale und analoge Phasen kombiniert','überwiegend digital (Lernplattform, Tablets, kollaborative Tools)','vollständig digitaler Unterricht – konkrete Apps/Tools benennen und didaktisch begründen'];
+
+  let p = '';
+
+  // ROLLE
+  p += `<rolle>\n`;
+  p += `Du bist eine erfahrene ${fach}-Lehrkraft, die sich auf effektive Unterrichtsführung spezialisiert hat und eine Unterrichtsstunde im folgenden Bildungskontext erstellt.\n`;
+  p += `</rolle>\n\n`;
+
+  // KONTEXT
+  p += `<kontext>\n`;
+  p += `Fach:              ${fach}\n`;
+  p += `Klassenstufe:      ${klasse}\n`;
+  p += `Framework:         ${framework}\n`;
+  p += `Schulform:         ${schulform}\n`;
+  p += `Stundenlänge:      ${minuten} Minuten\n`;
+  p += `Stundenthema:      ${thema}\n`;
+  if (kompetenzen)  p += `Kompetenzen:       ${kompetenzen}\n`;
+  if (bildungsplan) p += `Bildungsplan:      ${bildungsplan}\n`;
+  p += `</kontext>\n\n`;
+
+  // KEINE ARBEITSBLÄTTER
+  if (isOn('mod_keine_ablaetter')) {
+    p += `<einschraenkung>\n`;
+    p += `WICHTIG: Es dürfen auf keinen Fall Arbeitsblätter, Kopiervorlagen oder gedruckte Materialien verwendet oder erstellt werden. EINZIGE AUSNAHME: Sachtexte sind erlaubt. Alle Aufgaben müssen ohne Kopien funktionieren.\n`;
+    p += `</einschraenkung>\n\n`;
+  }
+
+  // LERNZIELE
+  p += `<aufgabe_1_lernziele>\n`;
+  p += `Formuliere drei differenzierte Lernziele für das Fach ${fach} und die Klassenstufe ${klasse} zum Stundenthema „${thema}".\n\n`;
+  p += `Lernziel-Schema:\n`;
+  p += `"Schülerinnen und Schüler können/verstehen [X] und trainieren ihre Kompetenz [Z],\n`;
+  p += ` indem sie [Aktivität Y] ausführen und ihren Lernzuwachs [auf Weise W] demonstrieren."\n\n`;
+  p += `Bloom-Gewichtung:\n`;
+  p += `• Maximal 20 % niedrige Ordnungsverben: erinnern, verstehen\n`;
+  p += `• Mindestens 80 % höhere Ordnungsverben: bewerten, beurteilen, anwenden, analysieren, erstellen\n`;
+  p += `• Angestrebtes Niveau dieser Stunde: ${bloomFull[kog-1]}\n\n`;
+  p += `Niveaustufen (je max. 2 Sätze):\n`;
+  p += `1. Minimallernziel  – Grundanforderung, für alle erreichbar\n`;
+  p += `2. Regellernziel    – Regelanforderung, für den Großteil der Klasse\n`;
+  p += `3. Maximallernziel  – Erhöhte Anforderung, für leistungsstarke Lernende\n`;
+  if (kompetenzen) p += `\nBerücksichtige die Kompetenzen: ${kompetenzen}\n`;
+  p += `</aufgabe_1_lernziele>\n\n`;
+
+  // SUS-VERSIONEN
+  if (isOn('mod_lernziele_sus')) {
+    p += `<zusatz_sus_lernziele>\n`;
+    p += `Erstelle zusätzlich für jede der drei Niveaustufen eine kurze Schüler*innen-Version in einfacher Sprache, beginnend mit „Du kannst …".\n`;
+    p += `</zusatz_sus_lernziele>\n\n`;
+  }
+
+  // CHAIN-OF-THOUGHT
+  p += `<denkschritt>\n`;
+  p += `Denke tiefgründig darüber nach, wie die Schüler*innen das Lernziel optimal in den verfügbaren ${minuten} Minuten erreichen können:\n`;
+  p += `• Welches Vorwissen ist vorauszusetzen?\n`;
+  p += `• Wie fügt sich das Framework „${framework}" sinnvoll in den Stundenverlauf ein?\n`;
+  p += `• An welchen Stellen könnten typische Verständnisschwierigkeiten auftreten?\n`;
+  p += `</denkschritt>\n\n`;
+
+  // STUNDENVERLAUF
+  p += `<aufgabe_2_stundenverlauf>\n`;
+
+  if (isOn('mod_direkte_instruktion')) {
+    p += `NEU – Direkte Instruktion integrieren: Baue drei kurze, evidenzbasierte DI-Sequenzen ein:\n`;
+    p += `• DI-Phase 1 (ca. 5 Min.) direkt nach dem PBL-Einstieg: strukturierte, kleinschrittige Erklärung der Grundbegriffe mit Visualisierungen, typischen Fehlern und präzisen Leitfragen.\n`;
+    p += `• DI-Phase 2 (ca. 5 Min.) vor der Gruppenarbeit: angeleitetes Üben mit zwei modellierten Beispielen, lautem Denken, sofortigem Feedback und expliziten Kriterien guter Argumentation.\n`;
+    p += `• DI-Phase 3 (ca. 2 Min.) vor der Leistungsabgabe: Klärung typischer Fehler, Verdeutlichung der Kriterien, ein gutes Beispiel als Orientierung.\n`;
+    p += `Die drei DI-Phasen müssen im Verlaufsplan sichtbar und zeitlich ausgewiesen sein.\n\n`;
+  }
+
+  p += `Benenne oberhalb der Tabelle:\n`;
+  p += `• Name der Stunde\n`;
+  p += `• Zentrale Leitfrage\n`;
+  p += `• Lernziel (Outcome)\n\n`;
+  p += `Erstelle eine Tabelle mit den Spalten:\n`;
+  p += `| Zeit | Lehrerverhalten (mit wörtlichen Zitaten) | Schülerverhalten (erwartet) | Medien | Sozialform |\n\n`;
+  p += `Plane die vollständige Stunde über ${minuten} Minuten unter Einbezug des Frameworks „${framework}"`;
+  if (bildungsplan) p += ` und den Vorgaben des Bildungsplans`;
+  p += `.\n\n`;
+  p += `Achte auf:\n`;
+  p += `• Kognitive Aktivierung: ${bloomFull[kog-1]}\n`;
+  p += `• Schüleraktivierung: ${aktFull[akt-1]}\n`;
+  p += `• Differenzierung: ${diffFull[diff-1]}\n`;
+  p += `• Aufgabenoffenheit: ${offFull[off-1]}\n`;
+  p += `• Digitalität: ${digFull[dig-1]}\n`;
+  p += `• Konstruktive Unterstützung, effektive Klassenführung und zielführende Lehrerimpulse für fließende Übergänge zwischen den Unterrichtsphasen\n`;
+  p += `</aufgabe_2_stundenverlauf>\n\n`;
+
+  // PRÄSENTATION + SACHTEXT
+  if (isOn('mod_praesentation')) {
+    p += `<zusatz_praesentation_sachtext>\n`;
+    p += `Erstelle zusätzlich:\n`;
+    p += `1. Eine Präsentation zu den fachlichen und didaktischen Inhalten der Stunde (Folienentwurf mit Überschriften, Kernaussagen und didaktischen Hinweisen je Folie).\n`;
+    p += `2. Einen adressatengerecht formulierten Sachtext für Klassenstufe ${klasse}, der die zentralen fachlichen Inhalte der Stunde verständlich erklärt.\n`;
+    p += `</zusatz_praesentation_sachtext>\n\n`;
+  }
+
+  // SCHÜLER-MATERIALIEN
+  p += `<aufgabe_3_schueler_materialien>\n`;
+  p += `Erstelle außerdem:\n`;
+  p += `• Eine kurze Übersicht über den Stundenverlauf für die Schüler*innen\n`;
+  p += `• Eine kurze Zusammenfassung (2–3 Sätze) für das Stundenende, die ins Heft übertragen werden kann\n`;
+  p += `• Eine Checkliste für das Stundenende: „Ich kann …" (Lernziele transparent)\n`;
+  p += `• Eine Liste der wichtigsten Fachbegriffe mit prägnanten Definitionen\n`;
+  if (isOn('mod_foerderbedarf'))
+    p += `• Zusätzliche Hilfen für Schüler*innen mit sonderpädagogischem Förderbedarf (Hilfekarten, Satzanfänge, Schritt-für-Schritt-Anleitungen, Formulierungen in einfacher Sprache, Wortwolken o.Ä.)\n`;
+  p += `</aufgabe_3_schueler_materialien>\n\n`;
+
+  // ÜBUNGSAUFGABEN
+  p += `<aufgabe_4_uebungen>\n`;
+  p += `Erstelle drei selbsterklärende Übungsaufgaben mit Progression (Identifikation → Übung → Anwendung) mit klaren Instruktionen, Regeln und Merksätzen.\n`;
+  if (isOn('mod_einsammeln'))
+    p += `Integriere eine konkrete Aufgabe, die direkt das Minimallernziel prüft und am Stundenende eingesammelt wird.\n`;
+  if (isOn('mod_keine_ablaetter'))
+    p += `Alle Aufgaben müssen ohne Arbeitsblatt funktionieren (im Heft lösbar).\n`;
+  p += `</aufgabe_4_uebungen>\n\n`;
+
+  // BEWERTUNGSMATRIX
+  if (isOn('mod_bewertungsmatrix')) {
+    p += `<zusatz_bewertungsmatrix>\n`;
+    p += `Erstelle verpflichtend eine Bewertungsmatrix (Rubrik) mit:\n`;
+    p += `• 3–4 Kriterien: Fachlichkeit | Begründungsqualität/Argumentation | Darstellung/Struktur/Notation | ggf. Sicherheit/Fehlerfreiheit\n`;
+    p += `• 4 Niveaustufen: „übertrifft Erwartung" / „erfüllt" / „teilweise" / „unzureichend" – mit konkreten, beobachtbaren Indikatoren\n`;
+    p += `• Punkteschlüssel je Kriterium (0–3 Punkte), Gesamtpunktzahl (z.B. 12 Punkte)\n`;
+    p += `• Notenschlüssel: 12=1 | 11=1– | 10=2+ | 9=2 | 8=2– | 7=3+ | 6=3 | 5=3– | 4=4+ | 3=4 | 2=4– | 1=5 | 0=6\n`;
+    p += `• Option „n.b." für leere Abgaben\n`;
+    p += `</zusatz_bewertungsmatrix>\n\n`;
+  }
+
+  // VERTIEFUNGSAUFGABEN
+  p += `<aufgabe_5_vertiefung>\n`;
+  p += `Erstelle drei vertiefende Übungsaufgaben auf Grundlage der vorherigen Übungen. Verwende die Operatoren:\n`;
+  p += `A) benennen\n`;
+  p += `B) beschreiben\n`;
+  p += `C) darstellen\n`;
+  if (isOn('mod_keine_ablaetter'))
+    p += `Alle Aufgaben ohne Arbeitsblatt, im Heft lösbar.\n`;
+  p += `</aufgabe_5_vertiefung>\n\n`;
+
+  // SPRINTERAUFGABE
+  if (isOn('mod_sprinter')) {
+    p += `<zusatz_sprinteraufgabe>\n`;
+    p += `Erstelle eine Sprinteraufgabe für schnelle Schüler*innen, die den Stundeninhalt sinnvoll vertieft oder erweitert`;
+    if (isOn('mod_keine_ablaetter')) p += ` und vollständig ohne Arbeitsblatt im Heft lösbar ist`;
+    p += `.\n`;
+    p += `</zusatz_sprinteraufgabe>\n\n`;
+  }
+
+  // MATERIALCHECKLISTE
+  if (isOn('mod_materialcheckliste')) {
+    p += `<zusatz_materialcheckliste>\n`;
+    p += `Erstelle zum Schluss eine detaillierte Checkliste mit allen für die Unterrichtsstunde benötigten Materialien, sodass ich diese zur Vorbereitung abhaken kann.\n`;
+    p += `</zusatz_materialcheckliste>\n\n`;
+  }
+
+  // QUALITÄTSHINWEISE
+  p += `<qualitaetshinweise>\n`;
+  p += `• Alle Inhalte müssen für ${schulform}, Klassenstufe ${klasse}, Fach ${fach} geeignet sein.\n`;
+  p += `• Ausschließlich altersangemessene Sprache und realistische Zeitangaben verwenden.\n`;
+  p += `• Lehrerverhalten in der Verlaufstabelle stets mit konkreten wörtlichen Zitaten formulieren.\n`;
+  p += `• Jede didaktische Entscheidung soll aus den oben genannten Parametern ableitbar sein.\n`;
+  p += `• Stehen Parameter in Spannung zueinander, weise explizit darauf hin und schlage eine begründete Lösung vor.\n`;
+  p += `</qualitaetshinweise>`;
+
+  document.getElementById('prompt-text').textContent = p;
+  document.getElementById('prompt-output').classList.add('visible');
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('prompt-output').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copyPrompt() {
+  const text = document.getElementById('prompt-text').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.innerHTML = '✓ Kopiert!';
+    btn.style.color = '#6dbf82';
+    setTimeout(() => {
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Kopieren`;
+      btn.style.color = '';
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
